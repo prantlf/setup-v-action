@@ -127,7 +127,7 @@ async function getRelease(token, type, check, number) {
 
 async function getCommit(sha, token) {
   const { commit } = await requestSafely(token, `commits/${sha}`)
-  const { date } = commit
+  const { date } = commit.author
   core.debug(`commit is ${sha} from ${date}`)
   return { name: 'commit', sha, date }
 }
