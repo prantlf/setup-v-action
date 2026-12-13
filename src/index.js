@@ -155,13 +155,25 @@ async function getVersion(exePath) {
   }
 
   let out
-  await exec(exePath, ['-V'], {
-    listeners: {
-      stdout: data => {
-        out = out ? Buffer.concat([out, data]) : data
+  try {
+    await exec(exePath, ['version'], {
+      listeners: {
+        stdout: data => {
+          out = out ? Buffer.concat([out, data]) : data
+        }
       }
-    }
-  })
+    })
+  } catch (err) {
+    core.debug(`getting version failed: ${err.message}`)
+    core.debug(`trying the earlier -V argument...`)
+    await exec(exePath, ['-V'], {
+      listeners: {
+        stdout: data => {
+          out = out ? Buffer.concat([out, data]) : data
+        }
+      }
+    })
+  }
   const version = out.toString().trim()
   core.debug(`version is "${version}"`)
   return version
