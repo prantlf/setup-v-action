@@ -265,7 +265,10 @@ async function install(sha, url, useCache, forceBuild)  {
               [join(contentDir, 'v.mod'), join(exeDir, 'v.mod')],
               [join(contentDir, 'cmd'), join(exeDir, 'cmd')],
               [join(contentDir, 'thirdparty'), join(exeDir, 'thirdparty')],
-              [join(contentDir, 'vlib'), join(exeDir, 'vlib')]
+              [join(contentDir, 'vlib'), join(exeDir, 'vlib')],
+              [join(contentDir, 'GNUmakefile'), join(exeDir, 'GNUmakefile')],
+              [join(contentDir, 'Makefile'), join(exeDir, 'Makefile')],
+              [join(contentDir, 'makev.bat'), join(exeDir, 'makev.bat')]
             ].map(([src, dst]) => io.mv(src, dst)))
           } catch (err) {
             await io.rmRF(exeDir)
