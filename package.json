@@ -32,9 +32,11 @@
   },
   "scripts": {
     "build": "rollup -c",
-    "lint": "biome lint src test/*.js",
+    "lint": "oxlint",
+    "fix": "npm run lint -- --fix",
+    "format": "oxfmt",
     "check": "node test/index",
-    "test": "biome lint src test/*.js && node test/index"
+    "test": "oxlint && node test/index"
   },
   "devDependencies": {
     "@actions/core": "^3.0.1",
@@ -42,13 +44,14 @@
     "@actions/http-client": "^4.0.1",
     "@actions/io": "^3.0.2",
     "@actions/tool-cache": "^4.0.0",
-    "@biomejs/biome": "^2.5.13",
-    "@rollup/plugin-commonjs": "^29.0.3",
-    "@rollup/plugin-json": "^6.1.0",
-    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-commonjs": "^29.1.1",
+    "@rollup/plugin-json": "^6.2.0",
+    "@rollup/plugin-node-resolve": "^16.1.0",
     "builtins": "^6.1.0",
     "mersenne-twister": "^1.1.0",
-    "rollup": "^4.63.2"
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "rollup": "^4.71.0"
   },
   "keywords": [
     "github-actions",
