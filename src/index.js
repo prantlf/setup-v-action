@@ -105,16 +105,19 @@ async function getRelease(token, type, check, number) {
   const archivePlatArch = `v_${platformSuffix}_${archSuffix}.zip`
   const releases = await requestSafely(token, 'releases')
   core.debug(`${releases.length} releases found`)
-  for (let { tag_name: name, target_commitish: sha, created_at: date, assets } of releases) {
-    core.debug(`Check tag ${name}`)
-    if (number ? name === number : check.test(name)) {
+  for (let release of releases) {
+    let { tag_name: tagName, target_commitish: sha, created_at: date, assets } = release
+    core.debug(`Check tag ${tagName}`)
+    if (number ? tagName === number : check.test(tagName)) {
       for (const { name, browser_download_url } of assets) {
         core.debug(`Check asset ${name}`)
         if (name === archivePlat || name === archivePlatArch) {
+          let shaText = '';
           if (sha.length < 40) {
-            ({ sha, date } = await getBranch(sha, token))
+            ({ sha, date } = await getBranch(tagName, token))
+            shaText = ` with sha ${sha}`;
           }
-          core.debug(`release points to ${name} with sha ${sha} from ${date} at ${browser_download_url}`)
+          core.debug(`release points to ${tagName}${shaText} from ${date} at ${browser_download_url}`)
           return { name, sha, date, url: browser_download_url }
         }
       }
@@ -155,13 +158,25 @@ async function getVersion(exePath) {
   }
 
   let out
-  await exec(exePath, ['version'], {
-    listeners: {
-      stdout: data => {
-        out = out ? Buffer.concat([out, data]) : data
+  try {
+    await exec(exePath, ['version'], {
+      listeners: {
+        stdout: data => {
+          out = out ? Buffer.concat([out, data]) : data
+        }
       }
-    }
-  })
+    })
+  } catch (err) {
+    core.debug(`getting version failed: ${err.message}`)
+    core.debug(`trying the earlier -V argument...`)
+    await exec(exePath, ['-V'], {
+      listeners: {
+        stdout: data => {
+          out = out ? Buffer.concat([out, data]) : data
+        }
+      }
+    })
+  }
   const version = out.toString().trim()
   core.debug(`version is "${version}"`)
   return version
@@ -268,7 +283,10 @@ async function install(sha, url, useCache, forceBuild)  {
               [join(contentDir, 'v.mod'), join(exeDir, 'v.mod')],
               [join(contentDir, 'cmd'), join(exeDir, 'cmd')],
               [join(contentDir, 'thirdparty'), join(exeDir, 'thirdparty')],
-              [join(contentDir, 'vlib'), join(exeDir, 'vlib')]
+              [join(contentDir, 'vlib'), join(exeDir, 'vlib')],
+              [join(contentDir, 'GNUmakefile'), join(exeDir, 'GNUmakefile')],
+              [join(contentDir, 'Makefile'), join(exeDir, 'Makefile')],
+              [join(contentDir, 'makev.bat'), join(exeDir, 'makev.bat')]
             ].map(([src, dst]) => io.mv(src, dst)))
           } catch (err) {
             await io.rmRF(exeDir)
