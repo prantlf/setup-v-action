@@ -53,6 +53,7 @@ One of the following values is supported:
 * `weekly` - downloaded from the most recent weekly release (default)
 * `latest` - downloaded from the most recent (semantic) version release
 * `vX.Y.Z` or `X.Y.Z` - downloaded from a specific (semantic) version release
+* `<tag name>` - annotated or normal tag name
 * `<commit hash>` - built from a specific commit
 
 The initial default - `weekly` was changed to `latest`. V stopped releasing the regular weekly releases after 0.5. The versioned releases became more recent tha the development releases.

@@ -11,7 +11,7 @@ inputs:
     description: >-
       Specify the version of V to use. It can be `latest` (the latest published semantic version),
       `weekly` (the latest weekly release), `master` (the latest commit in the `master` branch),
-      a semantic version number (tag name) or a commit hash.
+      a semantic version number (tag name), annotated or normal tag name or a commit hash.
     default: latest
   use-cache:
     description: >-
