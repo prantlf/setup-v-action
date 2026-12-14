@@ -33859,17 +33859,44 @@ async function retry(action) {
   }
 }
 
-async function requestSafely(token, path) {
+async function requestSafely(token, path, enableRetry) {
   if (mock) {
     const file = join(__dirname$1, `../test/mock/${path}.json`);
     info(`Load ${file}`);
     return JSON.parse(await readFile(file))
   }
-  return retry(() => request(token, path))
+  return enableRetry ? retry(() => request(token, path)) : request(token, path)
+}
+
+async function getTagOrBranch(name, token) {
+  try {
+    const result = await getTag(name, token);
+    return result
+  } catch (err) {
+    debug(`getting annotated tag failed: ${err.message}`);
+    debug(`trying branch...`);
+    const result = await getBranch(name, token);
+    return result
+  }
+}
+
+async function getTag(name, token) {
+  const { object } = await requestSafely(token, `git/refs/tags/${name}`, false);
+  let { sha } = object;
+  try {
+    const { object } = await requestSafely(token, `git/tags/${sha}`, false);
+    sha = object.sha;
+  } catch (err) {
+    debug(`getting annotated tag failed: ${err.message}`);
+  }
+  const { commit } = await requestSafely(token, `commits/${sha}`, true);
+  const { date } = commit.author;
+  debug(`tag ${name} resolved to ${sha} from ${date}`);
+  return { name, sha, date }
 }
 
 async function getBranch(name, token) {
-  const { commit } = await requestSafely(token, `branches/${name}`);
+  const { commit } = await requestSafely(token, `branches/${name}`, true);
   const { sha, commit: details } = commit;
   const { date } = details.author;
   debug(`branch ${name} resolved to ${sha} from ${date}`);
@@ -33893,7 +33920,7 @@ async function getRelease(token, type, check, number) {
   const archivePlat = `v_${platformSuffix}.zip`;
   const archSuffix = archSuffixes[arch];
   const archivePlatArch = `v_${platformSuffix}_${archSuffix}.zip`;
-  const releases = await requestSafely(token, 'releases');
+  const releases = await requestSafely(token, 'releases', true);
   debug(`${releases.length} releases found`);
   for (let release of releases) {
     let { tag_name: tagName, target_commitish: sha, created_at: date, assets } = release;
@@ -33904,7 +33931,7 @@ async function getRelease(token, type, check, number) {
         if (name === archivePlat || name === archivePlatArch) {
           let shaText = '';
           if (sha.length < 40) {
-            ({ sha, date } = await getBranch(tagName, token));
+            ({ sha, date } = await getTagOrBranch(tagName, token));
             shaText = ` with sha ${sha}`;
           }
           debug(`release points to ${tagName}${shaText} from ${date} at ${browser_download_url}`);
@@ -33919,7 +33946,7 @@ async function getRelease(token, type, check, number) {
 }
 
 async function getCommit(sha, token) {
-  const { commit } = await requestSafely(token, `commits/${sha}`);
+  const { commit } = await requestSafely(token, `commits/${sha}`, true);
   const { date } = commit.author;
   debug(`commit is ${sha} from ${date}`);
   return { name: 'commit', sha, date }
@@ -33936,7 +33963,7 @@ function resolveVersion(token, version) {
   const getVersion = versionGetters[version];
   if (getVersion) return getVersion(token)
   if (semantic.test(version)) return getRelease(token, 'release', semantic, version)
-  return getCommit(version, token)
+  return version.length < 40 ? getTagOrBranch(version,token) : getCommit(version, token)
 }
 
 async function getVersion(exePath) {
