@@ -209,6 +209,23 @@ async function getVersion(exePath) {
   return version
 }
 
+async function extractZipWithDitto(file, dest) {
+  const unzipPath = await io.which('ditto', true)
+  const args = ['-x', '-k', file, dest]
+  if (core.isDebug()) {
+    args.unshift('-V')
+  }
+  await exec(`"${unzipPath}"`, args)
+}
+
+async function extractZip(file, dest) {
+  if (platform === 'darwin') {
+    await extractZipWithDitto(file, dest)
+  } else {
+    await tc.extractZip(file, dest)
+  }
+}
+
 async function install(sha, url, useCache, forceBuild)  {
   const ssha = sha.substring(0, 7)
   const exeDir = join(workspace, `../v-${ssha}`)
@@ -269,7 +286,7 @@ async function install(sha, url, useCache, forceBuild)  {
         }
 
         core.debug(`extract ${archive} to ${extractDir}`)
-        await tc.extractZip(archive, extractDir)
+        await extractZip(archive, extractDir)
 
         if (wasBuilt) {
           core.info(`Move ${contentDir} to ${exeDir} before building`)
