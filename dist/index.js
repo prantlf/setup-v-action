@@ -33316,7 +33316,7 @@ function downloadToolAttempt(url, dest, auth, headers) {
  * @param dest     destination directory. Optional.
  * @returns        path to the destination directory
  */
-function extractZip(file, dest) {
+function extractZip$1(file, dest) {
     return __awaiter(this, void 0, void 0, function* () {
         if (!file) {
             throw new Error("parameter 'file' is required");
@@ -33868,19 +33868,19 @@ async function requestSafely(token, path, enableRetry) {
   return enableRetry ? retry(() => request(token, path)) : request(token, path)
 }
 
-async function getTagOrBranch(name, token) {
+async function getTagOrBranch(token, name) {
   try {
-    const result = await getTag(name, token);
+    const result = await getTag(token, name);
     return result
   } catch (err) {
     debug(`getting annotated tag failed: ${err.message}`);
     debug(`trying branch...`);
-    const result = await getBranch(name, token);
+    const result = await getBranch(token, name);
     return result
   }
 }
 
-async function getTag(name, token) {
+async function getTag(token, name) {
   const { object } = await requestSafely(token, `git/refs/tags/${name}`, false);
   let { sha } = object;
   try {
@@ -33895,7 +33895,7 @@ async function getTag(name, token) {
   return { name, sha, date }
 }
 
-async function getBranch(name, token) {
+async function getBranch(token, name) {
   const { commit } = await requestSafely(token, `branches/${name}`, true);
   const { sha, commit: details } = commit;
   const { date } = details.author;
@@ -33931,7 +33931,7 @@ async function getRelease(token, type, check, number) {
         if (name === archivePlat || name === archivePlatArch) {
           let shaText = '';
           if (sha.length < 40) {
-            ({ sha, date } = await getTagOrBranch(tagName, token));
+            ({ sha, date } = await getTagOrBranch(token, tagName));
             shaText = ` with sha ${sha}`;
           }
           debug(`release points to ${tagName}${shaText} from ${date} at ${browser_download_url}`);
@@ -33945,7 +33945,7 @@ async function getRelease(token, type, check, number) {
   debug(`No ${number ? number : type} found`);
 }
 
-async function getCommit(sha, token) {
+async function getCommit(token, sha) {
   const { commit } = await requestSafely(token, `commits/${sha}`, true);
   const { date } = commit.author;
   debug(`commit is ${sha} from ${date}`);
@@ -33954,7 +33954,7 @@ async function getCommit(sha, token) {
 
 const semantic = /^v?\d+\.\d+\.\d+$/;
 const versionGetters = {
-  master: token => getBranch('master', token),
+  master: token => getBranch(token, 'master'),
   weekly: token => getRelease(token, 'weekly', /^weekly\.\d+\.\d+$/),
   latest: token => getRelease(token, 'release', semantic)
 };
@@ -33963,7 +33963,7 @@ function resolveVersion(token, version) {
   const getVersion = versionGetters[version];
   if (getVersion) return getVersion(token)
   if (semantic.test(version)) return getRelease(token, 'release', semantic, version)
-  return version.length < 40 ? getTagOrBranch(version,token) : getCommit(version, token)
+  return version.length < 40 ? getTagOrBranch(token, version) : getCommit(token, version)
 }
 
 async function getVersion(exePath) {
@@ -33997,6 +33997,23 @@ async function getVersion(exePath) {
   const version = out.toString().trim();
   debug(`version is "${version}"`);
   return version
+}
+
+async function extractZipWithDitto(file, dest) {
+  const unzipPath = await which('ditto', true);
+  const args = ['-x', '-k', file, dest];
+  if (isDebug()) {
+    args.unshift('-V');
+  }
+  await exec(`"${unzipPath}"`, args);
+}
+
+async function extractZip(file, dest) {
+  if (platform === 'darwin') {
+    await extractZipWithDitto(file, dest);
+  } else {
+    await extractZip$1(file, dest);
+  }
 }
 
 async function install(sha, url, useCache, forceBuild)  {
