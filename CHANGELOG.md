@@ -1,5 +1,20 @@
 # Changes
 
+## [4.1.0](https://github.com/prantlf/setup-v-action/compare/v4.0.0...v4.1.0) (2026-12-15)
+
+### Features
+
+* Allow using annotated or normal tag names as input version ([32f20a7](https://github.com/prantlf/setup-v-action/commit/32f20a7d2249845baabf4891091b47ac44f4f25b))
+
+### Bug Fixes
+
+* Fix getting version of new compiler ([b8544d4](https://github.com/prantlf/setup-v-action/commit/b8544d4406fa768744f67af0b60b3bde7c704b02))
+* Retain GNUmakefile Makefile makev.bat ([5a27765](https://github.com/prantlf/setup-v-action/commit/5a277655536119b3179da2b45f3d551499631f8c))
+* Fix getting date of a raw commit ([b4749cd](https://github.com/prantlf/setup-v-action/commit/b4749cdfca2cc5ed05cd8dde54170dcb082d1fbb))
+* Fix branch name computation ([ffb18c0](https://github.com/prantlf/setup-v-action/commit/ffb18c03254bb6295688d11a366f8f99ed4106b3))
+* Use ditto instead of unzip on mac ([3ae1051](https://github.com/prantlf/setup-v-action/commit/3ae1051be6a007e53a26e9da69f448a0e395b002))
+* Support makev.bat on windows ([38cf316](https://github.com/prantlf/setup-v-action/commit/38cf3168d9b35c969c2d5f25438e96a952b10594))
+
 ## [4.0.0](https://github.com/prantlf/setup-v-action/compare/v3.0.0...v4.0.0) (2026-07-19)
 
 ### Features
