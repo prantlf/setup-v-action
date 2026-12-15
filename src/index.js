@@ -311,8 +311,11 @@ async function install(sha, url, useCache, forceBuild)  {
               core.debug(`execute make in ${contentDir}`)
               await exec('make', [], { cwd: contentDir })
             } else {
-              core.debug(`execute make.bat in ${contentDir}`)
-              await exec2('make.bat', { cwd: contentDir, shell: true })
+              const make = await exists(join(contentDir, 'makev.bat'))
+                ? 'makev.bat'
+                : 'make.bat'
+              core.debug(`execute ${make} in ${contentDir}`)
+              await exec2(make, { cwd: contentDir, shell: true })
             }
           } catch (err) {
             await io.rmRF(exeDir)
