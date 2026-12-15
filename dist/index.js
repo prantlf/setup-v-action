@@ -34101,8 +34101,11 @@ async function install(sha, url, useCache, forceBuild)  {
               debug(`execute make in ${contentDir}`);
               await exec('make', [], { cwd: contentDir });
             } else {
-              debug(`execute make.bat in ${contentDir}`);
-              await exec2('make.bat', { cwd: contentDir, shell: true });
+              const make = await exists(join(contentDir, 'makev.bat'))
+                ? 'makev.bat'
+                : 'make.bat';
+              debug(`execute ${make} in ${contentDir}`);
+              await exec2(make, { cwd: contentDir, shell: true });
             }
           } catch (err) {
             await rmRF(exeDir);
