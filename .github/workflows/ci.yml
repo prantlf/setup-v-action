@@ -31,13 +31,14 @@ jobs:
         registry-url: 'https://registry.npmjs.org'
     - run: pnpm ci
     - run: npm run build
-    # - run: npm test
+    - run: npm test
     - uses: ./
-    # - uses: ./
-    #   with:
-    #     use-cache: false
-    #     force-build: true
-    #     install-dependencies: false
+    - uses: ./
+      with:
+        version: b75fac38d470a18b932ee6c0ebe6656209db4ae2
+        use-cache: false
+        force-build: true
+        install-dependencies: false
 
   macos:
     runs-on: macos-latest
@@ -56,11 +57,12 @@ jobs:
     - run: npm run build
     - run: npm test
     - uses: ./
-    # - uses: ./
-    #   with:
-    #     use-cache: false
-    #     force-build: true
-    #     install-dependencies: false
+    - uses: ./
+      with:
+        version: b75fac38d470a18b932ee6c0ebe6656209db4ae2
+        use-cache: false
+        force-build: true
+        install-dependencies: false
 
   windows:
     runs-on: windows-latest
@@ -77,13 +79,14 @@ jobs:
         registry-url: 'https://registry.npmjs.org'
     - run: pnpm ci
     - run: npm run build
-    # - run: npm test
+    - run: npm test
     - uses: ./
-    # - uses: ./
-    #   with:
-    #     use-cache: false
-    #     force-build: true
-    #     install-dependencies: false
+    - uses: ./
+      with:
+        version: b75fac38d470a18b932ee6c0ebe6656209db4ae2
+        use-cache: false
+        force-build: true
+        install-dependencies: false
 
   release:
     if: ${{ github.ref_name == 'master' }}
